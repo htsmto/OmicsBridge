@@ -179,7 +179,9 @@ The Wiki contains concise instructions and short demo videos for each visualizat
 
 ## <u>**Citation**</u>
 
-A permanent DOI and citation will be provided upon publication.
+If you use OmicsBridge in your research, please cite:
+
+Matsuo H, Mahmoud MAA, Hu Z, Berzain Battioni C, Sun C. OmicsBridge: a shiny-based interface for bridging omics datasets and exploring clinical relevance. *Bioinformatics Advances*. 2026;6(1):vbag340. https://doi.org/10.1093/bioadv/vbag340
 
 ## <u>**Contact**</u>
 
