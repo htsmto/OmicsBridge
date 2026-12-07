@@ -13,8 +13,8 @@ If you want to deploy OmicsBridge in your local environment, please follow the i
 
 ## <u>**Version**</u>
 
-Current version: v1.3.2 <br>
-Release date: November 2026 <br>
+Current version: v1.4.0 <br>
+Release date: December 2026 <br>
 See [CHANGELOG.md](CHANGELOG.md) for the release history.
 
 ## <u>**Installation**</u>
