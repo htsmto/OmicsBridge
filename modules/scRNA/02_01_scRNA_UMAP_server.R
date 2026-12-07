@@ -107,73 +107,64 @@ scRNA_UMAP_server  <- function(input, output, session, Dataset) {
             })
 
         # when highlighting a specific group
+            # colour pickers (depend only on the switch, so the chosen colours are kept when "Colour by" changes)
             output$scRNA_UMAP1_highlight_group_select <- renderUI({
+                if(!isTRUE(input$scRNA_UMAP1_highlight_group)){
+                    return(NULL)
+                }
+                fluidRow(
+                    column(6, colourpicker::colourInput(session$ns('scRNA_UMAP1_highlight_group_background'), 'Colour (background)', value='gray') ),
+                    column(6, colourpicker::colourInput(session$ns('scRNA_UMAP1_highlight_group_highlight'), 'Colour (highlighted group)', value='red') )
+                )
+            })
+
+            # selectable table of the groups (multiple selection)
+            UMAP1_highlight_group_names <- reactiveVal(NULL)
+            output$scRNA_UMAP1_highlight_group_table <- renderDataTable({
                 Seurat_obj <- Seurat_object()
 
-                # material switch 'scRNA_UMAP1_highlight_group' should be on
-                if(input$scRNA_UMAP1_highlight_group != TRUE){
+                # the switch should be on
+                if(!isTRUE(input$scRNA_UMAP1_highlight_group)){
+                    UMAP1_highlight_group_names(NULL)
                     return(NULL)
-                }else{
-
-                    # check if Seurat object is loaded
-                    if(!is.null(Seurat_obj)){
-
-                        # check if group.by is selected
-                        if(!is.null(input$scRNA_UMAP1_highlight_group)){
-                            if(input$scRNA_UMAP1_groupBy != 'None'){
-                                if( length(unique(Seurat_obj@meta.data[,input$scRNA_UMAP1_groupBy])) > 100 ){ # when the number of groups is larger than 100, do not show the group selection dropdown to avoid performance issue. 
-                                    selectInput(session$ns('scRNA_UMAP1_highlight_group_select'), 'Select the highlighted group:', c('--Set the "Colour by" option--'='None') )
-                                }else{
-                                    # get the categoies of the selected group.by variable to show in the dropdown. 
-                                    meta <- Seurat_obj@meta.data
-                                    groups <- as.character(meta[,input$scRNA_UMAP1_groupBy])
-                                    
-                                    # when the groups can be converted to numeric, sort them as numeric. Otherwise, sort them as character.
-                                    suppressWarnings({
-                                        groups_vals <- as.numeric(groups) 
-                                    })
-                                    if(all(!is.na(groups_vals))){
-                                        groups <- sort(unique(groups_vals))
-                                    }else{
-                                        groups <- sort(unique(groups))
-                                    }
-
-                                    # set the choices
-                                    fluidRow(
-                                        column(12, selectInput(session$ns('scRNA_UMAP1_highlight_group_select'), 'Select the highlighted group:', c('None'='None', groups) )),
-                                        column(6, colourpicker::colourInput(session$ns('scRNA_UMAP1_highlight_group_background'), 'Colour (background)', value='gray') ),
-                                        column(6, colourpicker::colourInput(session$ns('scRNA_UMAP1_highlight_group_highlight'), 'Colour (highlighted group)', value='red') )
-                                    )
-                                    
-                                }
-                            }else{
-                                fluidRow(
-                                    column(12, selectInput(session$ns('scRNA_UMAP1_highlight_group_select'), 'Select the highlighted group:', c('--Set the "Colour by" option--'='None') )),
-                                    column(6, colourpicker::colourInput(session$ns('scRNA_UMAP1_highlight_group_background'), 'Colour (background)', value='gray') ),
-                                    column(6, colourpicker::colourInput(session$ns('scRNA_UMAP1_highlight_group_highlight'), 'Colour (highlighted group)', value='red') )
-                                )
-                                # selectInput(session$ns('scRNA_UMAP1_highlight_group_select'), 'Select the highlighted group:', c('--Set the "Colour by" option--'='None') )
-                            }
-                        }else{
-                            fluidRow(
-                                column(12, selectInput(session$ns('scRNA_UMAP1_highlight_group_select'), 'Select the highlighted group:', c('--Set the "Colour by" option--'='None') )),
-                                column(6, colourpicker::colourInput(session$ns('scRNA_UMAP1_highlight_group_background'), 'Colour (background)', value='gray') ),
-                                column(6, colourpicker::colourInput(session$ns('scRNA_UMAP1_highlight_group_highlight'), 'Colour (highlighted group)', value='red') )
-                            )
-                            # selectInput(session$ns('scRNA_UMAP1_highlight_group_select'), 'Select the highlighted group:', c('--Set the "Colour by" option--'='None') )
-                        }
-                    }else{
-                        fluidRow(
-                            column(12, selectInput(session$ns('scRNA_UMAP1_highlight_group_select'), 'Select the highlighted group:', c('--Select a dataset first--'='None') )),
-                            column(6, colourpicker::colourInput(session$ns('scRNA_UMAP1_highlight_group_background'), 'Colour (background)', value='gray') ),
-                            column(6, colourpicker::colourInput(session$ns('scRNA_UMAP1_highlight_group_highlight'), 'Colour (highlighted group)', value='red') )
-                        )
-                        # selectInput(session$ns('scRNA_UMAP1_highlight_group_select'), 'Select the highlighted group:', c('--Select a dataset first--'='None') )
-                    }
-
-
                 }
 
+                # a dataset should be loaded
+                if(is.null(Seurat_obj)){
+                    UMAP1_highlight_group_names(NULL)
+                    tmp <- data.frame('Group name'='Please select a dataset first.', check.names = FALSE, stringsAsFactors = FALSE)
+                    return(datatable( tmp, selection = 'none', options = list(scrollX = TRUE, scrollY=TRUE, dom = 't'), rownames = FALSE))
+                }
+
+                # "Colour by" should be set
+                if(is.null(input$scRNA_UMAP1_groupBy) || input$scRNA_UMAP1_groupBy == 'None'){
+                    UMAP1_highlight_group_names(NULL)
+                    tmp <- data.frame('Group name'='Set the "Colour by" option first', check.names = FALSE, stringsAsFactors = FALSE)
+                    return(datatable( tmp, selection = 'none', options = list(scrollX = TRUE, scrollY=TRUE, dom = 't'), rownames = FALSE))
+                }
+
+                groups <- as.character(Seurat_obj@meta.data[,input$scRNA_UMAP1_groupBy])
+                groups <- unique(groups[!is.na(groups)])
+
+                # too many categories (same threshold as the plot)
+                if(length(groups) > 60){
+                    UMAP1_highlight_group_names(NULL)
+                    tmp <- data.frame('Group name'='Too many groups. Probably this is not a categorical variable. Please select another "Colour by" option.', check.names = FALSE, stringsAsFactors = FALSE)
+                    return(datatable( tmp, selection = 'none', options = list(scrollX = TRUE, scrollY=TRUE, dom = 't'), rownames = FALSE))
+                }
+
+                # when the groups can be converted to numeric, sort them as numeric. Otherwise, sort them as character.
+                suppressWarnings({
+                    groups_vals <- as.numeric(groups)
+                })
+                if(all(!is.na(groups_vals))){
+                    groups <- groups[order(groups_vals)]
+                }else{
+                    groups <- sort(groups)
+                }
+
+                UMAP1_highlight_group_names(groups)
+                datatable( data.frame('Group name'=groups, check.names = FALSE, stringsAsFactors = FALSE), selection = list(mode='multiple'), options = list(scrollX = TRUE, scrollY=TRUE), rownames = FALSE)
             })
 
         # umap object
@@ -199,7 +190,8 @@ scRNA_UMAP_server  <- function(input, output, session, Dataset) {
                 }else if( length(unique(Seurat_obj@meta.data[,input$scRNA_UMAP1_groupBy])) > 60 ){ # when there are too many categories in the selected group
                     scRNA_UMAP1_status("Too many categories in the selected group. Probably this is not a categorical variable. Please select another group.")
                     scRNA_UMAP1_groupBy_status("Too many categories in the selected group. Probably this is not a categorical variable.  \nPlease select another group.")
-                    p1 <- ggplot(p_tmp$data, aes(x = .data[[colnames(p_tmp$data)[1]]], y = .data[[colnames(p_tmp$data)[2]]]))
+                    p_tmp <- DimPlot(Seurat_obj,reduction = "umap")
+                    p1 <-ggplot(p_tmp$data, aes(x = .data[[colnames(p_tmp$data)[1]]], y = .data[[colnames(p_tmp$data)[2]]]))
                     p1 <- p1+ geom_point(color='#827f7f', size=input$scRNA_umap1_graph_dot_size)
                     
                 }else{
@@ -210,20 +202,27 @@ scRNA_UMAP_server  <- function(input, output, session, Dataset) {
                     # if highlight a specific group
                     if(input$scRNA_UMAP1_highlight_group){
                         
+                        # groups selected in the table (multiple selection)
+                        selected_groups <- UMAP1_highlight_group_names()[input$scRNA_UMAP1_highlight_group_table_rows_selected]
+                        selected_groups <- selected_groups[!is.na(selected_groups)]
+
                         # when no group is selected
-                        if(length(input$scRNA_UMAP1_highlight_group_select) == 0 || input$scRNA_UMAP1_highlight_group_select == 'None'){
-                            scRNA_UMAP1_groupBy_status('Please select a group to highlight.')
+                        if(length(selected_groups) == 0){
+                            scRNA_UMAP1_groupBy_status('Please select a group(s) to highlight from the table.')
                             p1 <- ggplot(p_tmp$data, aes(x = .data[[colnames(p_tmp$data)[1]]], y = .data[[colnames(p_tmp$data)[2]]]))
                             p1 <- p1+ geom_point(color='#827f7f', size=input$scRNA_umap1_graph_dot_size)
-                            
-                        }else{ # when a group is selected
+
+                        }else{ # when one or more groups are selected
                             scRNA_UMAP1_groupBy_status(NULL)
+                            col_background <- if(is.null(input$scRNA_UMAP1_highlight_group_background)) 'gray' else input$scRNA_UMAP1_highlight_group_background
+                            col_highlight <- if(is.null(input$scRNA_UMAP1_highlight_group_highlight)) 'red' else input$scRNA_UMAP1_highlight_group_highlight
                             p_tmp_data <- p_tmp$data
-                            p_tmp_data$col <- ifelse(p_tmp_data[,colnames(p_tmp_data)[3]] == input$scRNA_UMAP1_highlight_group_select, input$scRNA_UMAP1_highlight_group_highlight, input$scRNA_UMAP1_highlight_group_background)
+                            p_tmp_data$is_highlighted <- as.character(p_tmp_data[,colnames(p_tmp_data)[3]]) %in% as.character(selected_groups)
+                            p_tmp_data$col <- ifelse(p_tmp_data$is_highlighted, col_highlight, col_background)
                             p1 <- ggplot(p_tmp_data, aes(x = .data[[colnames(p_tmp_data)[1]]], y = .data[[colnames(p_tmp_data)[2]]]))
-                            p1 <- p1 + geom_point(size=input$scRNA_umap1_graph_dot_size, aes(color=col), data=p_tmp_data[p_tmp_data$col == input$scRNA_UMAP1_highlight_group_background,])
-                            p1 <- p1 + geom_point(size=input$scRNA_umap1_graph_dot_size, aes(color=col), data=p_tmp_data[p_tmp_data$col == input$scRNA_UMAP1_highlight_group_highlight,]) + scale_color_identity()
-                            p1 <- p1 + ggtitle(paste0(input$scRNA_UMAP1_groupBy, ' – ', input$scRNA_UMAP1_highlight_group_select))
+                            p1 <- p1 + geom_point(size=input$scRNA_umap1_graph_dot_size, aes(color=col), data=p_tmp_data[!p_tmp_data$is_highlighted,])
+                            p1 <- p1 + geom_point(size=input$scRNA_umap1_graph_dot_size, aes(color=col), data=p_tmp_data[p_tmp_data$is_highlighted,]) + scale_color_identity()
+                            p1 <- p1 + ggtitle(paste0(input$scRNA_UMAP1_groupBy, ' – ', paste(selected_groups, collapse = ', ')))
                         }
                     }else{
                         scRNA_UMAP1_groupBy_status(NULL)
