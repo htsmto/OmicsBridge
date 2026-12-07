@@ -5,7 +5,7 @@ hide:
 
 # Function Reference (Supplementary Table)
 
-This page lists every function/output currently available in OmicsBridge (v1.3.2), grouped by section and sub-section, with its output type, purpose, underlying method, and any usage notes. It was prepared as a supplementary table in response to reviewer feedback. Rows are colour-coded by **Section**.
+This page lists every function/output currently available in OmicsBridge (v1.4.0), grouped by section and sub-section, with its output type, purpose, underlying method, and any usage notes. It was prepared as a supplementary table in response to reviewer feedback. Rows are colour-coded by **Section**.
 
 [Download the original table (.xlsx) &rarr;](downloads/OmicsBridge_Function_Reference.xlsx){ .md-button }
 
@@ -513,10 +513,10 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>Overview (UMAP)</td>
 <td>Overview UMAP plot</td>
 <td>UMAP plot</td>
-<td>UMAP scatter plot of all cells, coloured by cluster or a chosen metadata column, with optional single-group highlighting</td>
-<td>Get a quick overview of a scRNA dataset&#x27;s cell clusters or cell types, or highlight one group of interest</td>
+<td>UMAP scatter plot of all cells, coloured by cluster or a chosen metadata column, with optional highlighting of one or more selected groups</td>
+<td>Get a quick overview of a scRNA dataset&#x27;s cell clusters or cell types, or highlight groups of interest</td>
 <td>No special library beyond Seurat (for the stored UMAP coordinates); ggplot2 draws the scatter plot.</td>
-<td>Colour customisation for the highlighted group is not currently available in the interface (disabled in the code).</td>
+<td>Groups to highlight are selected from a table (multiple selection); with none selected, the UMAP is gray. Highlight and background colours can be changed.</td>
 </tr>
 <tr class="sec-6">
 <td class="col-num">45</td>
@@ -584,8 +584,30 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>AUCell package (AUCell_run) calculates the per-cell signature score; ggplot2 draws the violin plot from the scores.</td>
 <td>Shares the same AUC calculation as the Feature Plot output; only the grouping/visualisation differs.</td>
 </tr>
-<tr class="sec-7">
+<tr class="sec-6">
 <td class="col-num">51</td>
+<td>scRNAseq Analysis</td>
+<td>Overview (UMAP) &gt; Data information &gt; QC</td>
+<td>QC Violin Plot</td>
+<td>Violin plot</td>
+<td>Violin plots of the number of detected genes (nFeature_RNA), total counts (nCount_RNA) and mitochondrial read percentage (percent.mt) per cell, grouped by a selected metadata column (Identity)</td>
+<td>Check the quality of a scRNA dataset, e.g. find clusters or samples with few detected genes or high mitochondrial content</td>
+<td>Seurat package&#x27;s VlnPlot function.</td>
+<td>Requires nFeature_RNA, nCount_RNA and percent.mt in the metadata; otherwise a warning is shown instead of the plot. Only categorical metadata columns can be chosen as Identity. Dots are hidden by default. Computed only when the QC tab is opened.</td>
+</tr>
+<tr class="sec-6">
+<td class="col-num">52</td>
+<td>scRNAseq Analysis</td>
+<td>Overview (UMAP) &gt; Data information &gt; QC</td>
+<td>QC FeatureScatter Plot</td>
+<td>Scatter plot</td>
+<td>Two scatter plots of per-cell QC metrics (nCount_RNA vs percent.mt, nCount_RNA vs nFeature_RNA), coloured by the selected Identity, with the Pearson correlation shown as each plot&#x27;s title</td>
+<td>Spot low-quality cells (e.g. high mitochondrial content) or possible doublets (unusually high counts), and help choose QC filtering thresholds</td>
+<td>Seurat package&#x27;s FeatureScatter function.</td>
+<td>Same requirements as the QC Violin Plot. Computed only when the QC tab is opened.</td>
+</tr>
+<tr class="sec-7">
+<td class="col-num">53</td>
 <td>Epigenome Visualisation</td>
 <td>Profile Plot</td>
 <td>Profile Plot</td>
@@ -596,7 +618,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td></td>
 </tr>
 <tr class="sec-7">
-<td class="col-num">52</td>
+<td class="col-num">54</td>
 <td>Epigenome Visualisation</td>
 <td>Genome visualisation</td>
 <td>Genome visualisation plot</td>
@@ -607,7 +629,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>BAM files over a wide range (~100-200kb+) can cause a memory error; colour/height/Y-axis-limit changes require re-plotting to take effect.</td>
 </tr>
 <tr class="sec-7">
-<td class="col-num">53</td>
+<td class="col-num">55</td>
 <td>Epigenome Visualisation</td>
 <td>IGV</td>
 <td>IGV</td>
@@ -618,7 +640,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>Only bed files are supported here (due to memory limits); use Genome visualisation above for bigwig/bam.</td>
 </tr>
 <tr class="sec-7">
-<td class="col-num">54</td>
+<td class="col-num">56</td>
 <td>Epigenome Visualisation</td>
 <td>Find Enhancer/Promoter</td>
 <td>Find enhancers/promoters</td>
@@ -629,7 +651,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>&quot;Check only the same chromosomes of the target genes&quot; is on by default (restricts the search to peaks on the same chromosome as the gene); gene coordinates are looked up from a fixed GRCh38 (hg38) annotation regardless of the data&#x27;s own genome build.</td>
 </tr>
 <tr class="sec-7">
-<td class="col-num">55</td>
+<td class="col-num">57</td>
 <td>Epigenome Visualisation</td>
 <td>Find Enhancer/Promoter</td>
 <td>Find enhancers/promoters</td>
@@ -640,7 +662,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td></td>
 </tr>
 <tr class="sec-7">
-<td class="col-num">56</td>
+<td class="col-num">58</td>
 <td>Epigenome Visualisation</td>
 <td>Find Enhancer/Promoter</td>
 <td>Find enhancers/promoters</td>
@@ -651,7 +673,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>Bars marked with * have a p-value below the threshold set in the potential enhancer/promoter list panel.</td>
 </tr>
 <tr class="sec-7">
-<td class="col-num">57</td>
+<td class="col-num">59</td>
 <td>Epigenome Visualisation</td>
 <td>Find Enhancer/Promoter</td>
 <td>Find enhancers/promoters</td>
@@ -662,7 +684,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>Bars marked with * have a p-value below the threshold set in the potential enhancer/promoter list panel.</td>
 </tr>
 <tr class="sec-7">
-<td class="col-num">58</td>
+<td class="col-num">60</td>
 <td>Epigenome Visualisation</td>
 <td>Find Enhancer/Promoter</td>
 <td>Find enhancers/promoters</td>
@@ -673,7 +695,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td></td>
 </tr>
 <tr class="sec-7">
-<td class="col-num">59</td>
+<td class="col-num">61</td>
 <td>Epigenome Visualisation</td>
 <td>Motif scan</td>
 <td>Motif scan</td>
@@ -684,7 +706,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>Downloadable via &quot;Download motif table&quot;; a collapsible &quot;Significant motifs&quot; box lists motif names below a chosen threshold.</td>
 </tr>
 <tr class="sec-7">
-<td class="col-num">60</td>
+<td class="col-num">62</td>
 <td>Epigenome Visualisation</td>
 <td>Motif scan</td>
 <td>Motif scan</td>
@@ -695,7 +717,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>Y-axis can show bits or probability.</td>
 </tr>
 <tr class="sec-8">
-<td class="col-num">61</td>
+<td class="col-num">63</td>
 <td>Custom Gene Sets</td>
 <td>Custom Gene Sets</td>
 <td>Browse the Custom Gene Sets</td>
@@ -706,7 +728,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>The geneset name (first column) cannot be edited; saving edits or deleting rows opens a confirmation dialog first.</td>
 </tr>
 <tr class="sec-8">
-<td class="col-num">62</td>
+<td class="col-num">64</td>
 <td>Custom Gene Sets</td>
 <td>Add a Gene Set</td>
 <td>Add a Gene Set</td>
@@ -717,7 +739,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>Geneset name must be unique; line breaks inside any text box keep only the first line.</td>
 </tr>
 <tr class="sec-9">
-<td class="col-num">63</td>
+<td class="col-num">65</td>
 <td>Tools</td>
 <td>Human &amp; Mouse</td>
 <td>Human &amp; Mouse Gene Converter</td>
@@ -728,7 +750,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>A single gene may have multiple orthologous matches; downloadable via &quot;Download this table&quot;.</td>
 </tr>
 <tr class="sec-9">
-<td class="col-num">64</td>
+<td class="col-num">66</td>
 <td>Tools</td>
 <td>Gene Symbol  Ensembl ID </td>
 <td>Ensembl ID &amp; Gene Symbol Converter</td>
@@ -739,7 +761,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>Downloadable via &quot;Download this table&quot;.</td>
 </tr>
 <tr class="sec-9">
-<td class="col-num">65</td>
+<td class="col-num">67</td>
 <td>Tools</td>
 <td>Find gene positions/annotations</td>
 <td>Find gene positions/annotations</td>
@@ -750,7 +772,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>Downloadable via &quot;Download this table&quot;; human genome (hg38) only.</td>
 </tr>
 <tr class="sec-9">
-<td class="col-num">66</td>
+<td class="col-num">68</td>
 <td>Tools</td>
 <td>Find gene positions/annotations &gt; Peak annotation</td>
 <td>Peak annotation</td>
@@ -761,7 +783,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>Peaks that fail to annotate (bad format, chromosome not in genome, or too wide) are listed by name rather than dropped silently; downloadable via &quot;Download this table&quot;.</td>
 </tr>
 <tr class="sec-9">
-<td class="col-num">67</td>
+<td class="col-num">69</td>
 <td>Tools</td>
 <td>Find gene positions/annotations &gt; Peak annotation</td>
 <td>Peak annotation</td>
@@ -772,7 +794,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td></td>
 </tr>
 <tr class="sec-9">
-<td class="col-num">68</td>
+<td class="col-num">70</td>
 <td>Tools</td>
 <td>Find gene positions/annotations &gt; Peak annotation</td>
 <td>Peak annotation</td>
@@ -783,7 +805,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td></td>
 </tr>
 <tr class="sec-9">
-<td class="col-num">69</td>
+<td class="col-num">71</td>
 <td>Tools</td>
 <td>Cross-tabulation analysis</td>
 <td>Cross-tabulation analysis</td>
@@ -794,7 +816,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td>Only 3 plot methods exist: percentile+stacked (default), count+stacked, or count+dodge — there is no percentile+dodge option.</td>
 </tr>
 <tr class="sec-9">
-<td class="col-num">70</td>
+<td class="col-num">72</td>
 <td>Tools</td>
 <td>Venn Diagram</td>
 <td>Venn Diagram</td>
@@ -805,7 +827,7 @@ This page lists every function/output currently available in OmicsBridge (v1.3.2
 <td></td>
 </tr>
 <tr class="sec-9">
-<td class="col-num">71</td>
+<td class="col-num">73</td>
 <td>Tools</td>
 <td>Network plot</td>
 <td>Network Plot</td>
