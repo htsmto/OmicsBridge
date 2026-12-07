@@ -30,6 +30,7 @@ scRNAModuleServer <- function(id) {
   # These files define server functions that depend on Seurat being available.
   source("modules/scRNA/01_scRNA_DataSelection_server.R",     local = TRUE)
   source("modules/scRNA/02_01_scRNA_UMAP_server.R",           local = TRUE)
+  source("modules/scRNA/02_01_02_scRNA_DataInfo_server.R",    local = TRUE)
   source("modules/scRNA/02_02_scRNA_Feature_server.R",        local = TRUE)
   source("modules/scRNA/02_02_01_scRNA_Feature_umap_server.R",   local = TRUE)
   source("modules/scRNA/02_02_02_scRNA_Feature_violin_server.R", local = TRUE)
@@ -73,6 +74,7 @@ scRNAModuleServer <- function(id) {
     # All Feature sub-servers receive the same Seurat object and gene inputs.
     scRNA_DataSelection_server(input, output, session, Dataset)
     Seurat_object <- scRNA_UMAP_server(input, output, session, Dataset)
+    scRNA_DataInfo_server(input, output, session, Seurat_object)
     inputs <- scRNA_Feature_server(input, output, session, Custom_genesets)
     scRNA_Feature_server_umap(  input, output, session, Seurat_object, inputs$flag, inputs$gene_list_mannual, inputs$gene_list_custom)
     scRNA_Feature_server_violin(input, output, session, Seurat_object, inputs$flag, inputs$gene_list_mannual, inputs$gene_list_custom)

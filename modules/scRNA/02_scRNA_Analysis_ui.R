@@ -1,4 +1,5 @@
 source("modules/scRNA/02_01_scRNA_UMAP_ui.R")
+source("modules/scRNA/02_01_02_scRNA_DataInfo_ui.R")
 source("modules/scRNA/02_02_scRNA_Feature_ui.R")
 # source("modules/scRNA/02_03_scRNA_Other_ui.R")
 

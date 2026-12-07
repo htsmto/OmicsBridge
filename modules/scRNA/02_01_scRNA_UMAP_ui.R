@@ -42,7 +42,9 @@ scRNA_UMAP_ui <- function(ns) {
                 column(12, 
                     conditionalPanel(condition = paste0("input['", ns("scRNA_UMAP1_highlight_group"), "'] == true"),
                         fluidRow(
-                            column(10, htmlOutput(ns("scRNA_UMAP1_highlight_group_select")))
+                            column(12, htmlOutput(ns("scRNA_UMAP1_highlight_group_select"))),
+                            column(12, h5('Select the group(s) to highlight:')),
+                            column(12, DT::dataTableOutput(ns("scRNA_UMAP1_highlight_group_table")))
                         ),
                     # fluidRow(
                     #     column(5, colourpicker::colourInput(ns('scRNA_UMAP1_highlight_group_background'), 'Colour (background)', value='gray') ),
@@ -52,7 +54,10 @@ scRNA_UMAP_ui <- function(ns) {
                 )
                 )
             )
-        )
+        ),
+
+        # Data information (general info / metadata / QC)
+        column(12, scRNA_DataInfo_ui(ns))
 
     )
 }
