@@ -1,5 +1,19 @@
 # OmicsBridge
 
+## Table of Contents
+
+- [Overview](#overview)
+- [Version](#version)
+- [Installation](#installation)
+- [Quick Start (Easiest — for local computer usage)](#quick-start-easiest--for-local-computer-usage)
+- [Dependencies](#dependencies)
+  - [Docker Image](#docker-image)
+  - [Manual Installation of Required Libraries](#manual-installation-of-required-libraries-for-a-local-r-environment)
+- [Launching the App Manually](#launching-the-app-manually)
+- [Usage Guide](#usage-guide)
+- [Citation](#citation)
+- [Contact](#contact)
+
 ## <u>**Overview**</u>
 
 OmicsBridge is a code-free, multi-omics analysis platform that integrates transcriptome, epigenome, and single-cell data within a single interface. With 50+ analytical modules spanning several omics modalities, it covers everything from standard RNA-seq analysis to epigenome visualisation, cross-dataset comparison, and clinical outcome evaluation — all without writing a single line of code.
@@ -136,7 +150,7 @@ devtools::install_github('dviraran/xCell')
 
 ## <u>**Launching the App Manually**</u>
 
-> Prefer the double-click launchers described in [Quick Start](#quick-start) above — this section is for running things by hand instead.
+> Prefer the double-click launchers described in [Quick Start](#quick-start-easiest--for-local-computer-usage) above — this section is for running things by hand instead.
 
 If you are using a Docker image, open your terminal and:
 
@@ -166,6 +180,11 @@ If you're using your local R environment instead of Docker, open your terminal a
 cd ${Your_path_to_OmicsBridge_directory}
 Rscript -e "shiny::runApp('app.R')"
 ```
+> Note: Once your environment is set up and all the required libraries are installed (see [Dependencies](#dependencies)), you can also launch the app from an R session (e.g. the R console or RStudio). Start R in the OmicsBridge directory (or move there with `setwd('path/to/OmicsBridge')`) and type:
+> ```R
+> shiny::runApp('app.R')
+> ```
+
 > Note: If you get an error of utils::browseURL (ex. 'browser' must be a non-empty character string), please try:
 > ```R
 > Rscript -e "shiny::runApp('app.R', launch.browser = FALSE)"
