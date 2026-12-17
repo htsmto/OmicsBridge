@@ -12,4 +12,3 @@ data/KEGG_*.rds
 # IGV offline genome files, generated at runtime from data/cytoBand_*.txt and data/customgeneModels.rds
 data/igv/
 .omicsbridge_packages_installed
-docs/img/install_guide/
